@@ -9,4 +9,4 @@ window.TMDB_CONFIG={proxy:'https://cinepass-tmdb.cinepass-final.workers.dev'};
 //        las tablas están protegidas con RLS y las escrituras pasan por funciones del servidor.
 //   NUNCA pongas aquí la clave service_role / secret: daría acceso total a la base de datos.
 // Vacío = la app funciona como antes, con localStorage (modo demostración sin conexión).
-window.SUPABASE_CONFIG={url:'',key:''};
+window.SUPABASE_CONFIG={url:'https://ypjhjxewfgvkqjzbhsfk.supabase.co',key:'sb_publishable_8oVeT3v-nk1oaGgqF7KwiA_XvB6zwvt'};

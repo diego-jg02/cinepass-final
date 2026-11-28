@@ -31,6 +31,19 @@ en lugar de `localStorage`. Si `js/config.js` no trae datos de Supabase, la app 
 
 ## Configurar un proyecto en la nube (supabase.com)
 
+**Proyecto conectado:** `cinepass-final` (ref `ypjhjxewfgvkqjzbhsfk`, región us-east-1, plan gratis),
+URL `https://ypjhjxewfgvkqjzbhsfk.supabase.co`. `js/config.js` ya tiene su URL y su clave publishable.
+La migración está aplicada y la autenticación está configurada como en `config.jsonc`: "Confirm email"
+apagado, contraseña de 8 caracteres con mayúsculas, minúsculas, números y símbolos, *Site URL* de GitHub
+Pages y límite de 300 inicios de sesión/registros cada 5 minutos (el valor de fábrica, 30, no alcanza
+para la prueba RNF-16). En el plan gratis el proyecto se pausa tras una semana sin uso; se reactiva desde
+el panel.
+
+Para correr las pruebas de base de datos contra la nube, pon la URL y las claves del proyecto en las
+variables de entorno (tienen prioridad sobre `.env`) o en `.env`.
+
+Para crear un proyecto nuevo desde cero:
+
 1. Crea un proyecto en <https://supabase.com/dashboard>.
 2. **SQL Editor → New query:** pega el contenido completo de
    `migrations/20261127000000_esquema_cinepass.sql` y pulsa **Run**.
