@@ -14,7 +14,7 @@ test.describe('Cuentas de usuario', () => {
     await expect(page.locator('[data-e="e"]')).toContainText('correo electrónico válido');
     await expect(page.locator('[data-e="p"]')).toContainText('al menos 8 caracteres');
     await expect(page.locator('[data-e="p2"]')).toHaveText('Las contraseñas no coinciden.');
-    await captura(page, info, 'errores-validacion', 'Errores de correo inválido, contraseña corta y contraseñas que no coinciden');
+    await captura(page, info, 'errores-validacion', 'Errores de correo inválido, contraseña corta y contraseñas que no coinciden', { enfoque: '.auth-f', alto: 1000 });
   });
 
   test('CP-08 El indicador de contraseña marca cada requisito y el registro válido inicia sesión', async ({ page }, info) => {
@@ -29,7 +29,7 @@ test.describe('Cuentas de usuario', () => {
     }
     await page.fill('#p2', 'Cine#2026');
     await page.check('#tc');
-    await captura(page, info, 'formulario-valido', 'Formulario completo con los 5 requisitos de la contraseña cumplidos');
+    await captura(page, info, 'formulario-valido', 'Formulario completo con los 5 requisitos de la contraseña cumplidos', { enfoque: '.auth-f', alto: 1000 });
     await page.click('#rg');
     await expect(page.locator('#nav')).toContainText('Carlos');
     await expect(page.locator('#out')).toBeVisible();
@@ -45,7 +45,7 @@ test.describe('Cuentas de usuario', () => {
     await page.check('#tc');
     await page.click('#rg');
     await expect(page.locator('[data-e="e"]')).toHaveText('Este correo ya está registrado. Por favor inicia sesión.');
-    await captura(page, info, 'correo-duplicado', 'Aviso "Este correo ya está registrado"');
+    await captura(page, info, 'correo-duplicado', 'Aviso "Este correo ya está registrado"', { enfoque: '.auth-f', alto: 1000 });
   });
 
   test('CP-10 El inicio de sesión con contraseña incorrecta muestra un error', async ({ page }, info) => {
@@ -55,7 +55,7 @@ test.describe('Cuentas de usuario', () => {
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.locator('#pe')).toHaveText('Correo o contraseña incorrectos.');
     await expect(page.locator('#out')).toHaveCount(0);
-    await captura(page, info, 'credenciales-incorrectas', 'Error "Correo o contraseña incorrectos."');
+    await captura(page, info, 'credenciales-incorrectas', 'Error "Correo o contraseña incorrectos."', { enfoque: '.auth-f' });
   });
 
   test('CP-11 La cuenta se bloquea temporalmente tras 5 intentos fallidos', async ({ page }, info) => {
@@ -68,7 +68,7 @@ test.describe('Cuentas de usuario', () => {
     await page.fill('#p', DEMO.p);                                 // ni con la clave correcta entra
     await page.getByRole('button', { name: 'Entrar' }).click();
     await expect(page.locator('#pe')).toContainText('Cuenta bloqueada temporalmente');
-    await captura(page, info, 'cuenta-bloqueada', 'Tras 5 intentos fallidos la cuenta queda bloqueada, incluso con la contraseña correcta');
+    await captura(page, info, 'cuenta-bloqueada', 'Tras 5 intentos fallidos la cuenta queda bloqueada, incluso con la contraseña correcta', { enfoque: '.auth-f' });
   });
 
   test('CP-12 El inicio de sesión correcto muestra el nombre del usuario y permite salir', async ({ page }, info) => {

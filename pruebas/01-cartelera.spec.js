@@ -10,7 +10,7 @@ test.describe('Cartelera y búsqueda', () => {
     await page.locator('#cartelera').scrollIntoViewIfNeeded();
     await expect(page.locator('#res .film')).toHaveCount(8);
     await expect(page.locator('#cnt')).toHaveText('8 películas disponibles');
-    await captura(page, info, 'cartelera', 'La sección Cartelera muestra las 8 películas disponibles');
+    await captura(page, info, 'cartelera', 'La sección Cartelera muestra las 8 películas disponibles', { enfoque: '#cartelera' });
   });
 
   test('CP-02 La búsqueda filtra en tiempo real por género mientras se escribe', async ({ page }, info) => {

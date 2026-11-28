@@ -168,7 +168,7 @@ test.describe('Base de datos centralizada (Supabase)', () => {
     expect(occ.data.filter(x => x.asiento === asiento)).toHaveLength(1);
   });
 
-  test('CP-31 Reservas simultáneas en funciones distintas se confirman las dos', async ({ browser }) => {
+  test('CP-31 Reservas simultáneas en funciones distintas se confirman las dos', async ({ browser }, info) => {
     const a = await sesion(browser), b = await sesion(browser);
     const ua = await bd.usuarioPrueba(`e2e-a-${sufijo}@cinepass.test`);
     const ub = await bd.usuarioPrueba(`e2e-b-${sufijo}@cinepass.test`);
@@ -188,6 +188,8 @@ test.describe('Base de datos centralizada (Supabase)', () => {
       await expect(p.getByRole('heading', { name: 'Tu reserva está confirmada' })).toBeVisible({ timeout: 15_000 });
       codigos.push((await p.locator('.ticket .code').textContent()).trim());
     }
+    await captura(a, info, 'confirmada-a', 'Primer cliente: reserva confirmada en una función');
+    await captura(b, info, 'confirmada-b', 'Segundo cliente, al mismo tiempo: reserva confirmada en otra función');
   });
 
   test('CP-32 Cancelar libera el asiento; el historial y el panel de administración siguen funcionando', async ({ browser }, info) => {

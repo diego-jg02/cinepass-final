@@ -7,14 +7,16 @@ const {
 } = require('./comun');
 
 const resultados = [];
+let grupoActual = '';
+const grupo = (n) => { grupoActual = n; console.log(n); };
 const creadas = []; // códigos de reserva para limpiar al final
 async function caso(nombre, fn) {
   try {
     await fn();
-    resultados.push({ nombre, ok: true });
+    resultados.push({ grupo: grupoActual, nombre, ok: true });
     console.log(`  ✔ ${nombre}`);
   } catch (e) {
-    resultados.push({ nombre, ok: false, error: e.message });
+    resultados.push({ grupo: grupoActual, nombre, ok: false, error: e.message });
     console.log(`  ✘ ${nombre}\n      → ${e.message}`);
   }
 }
@@ -30,7 +32,7 @@ const codigoError = e => ((e && e.message) || '').split(':')[0];
   const anon = clienteAnonimo();
   const [f1, f2, f3, fCarrera] = funcionesFuturas(4, { margenHoras: 3, saltar: 5 });
 
-  console.log('Seguridad');
+  grupo('Seguridad');
   await caso('El registro crea el perfil con rol "cliente" aunque los metadatos pidan "admin"', async () => {
     const c = clienteAnonimo();
     const correo = `bd-rol-${s}@cinepass.test`;
@@ -61,7 +63,7 @@ const codigoError = e => ((e && e.message) || '').split(':')[0];
     afirmar(r.data.every(x => Object.keys(x).sort().join() === 'asiento,funcion_id'), 'devuelve columnas de más');
   });
 
-  console.log('Reservas');
+  grupo('Reservas');
   let resA;
   await caso('Un cliente confirma una reserva y el servidor calcula el total y genera el código', async () => {
     const libres = await asientosLibres(A.c, f1.id);
@@ -129,7 +131,7 @@ const codigoError = e => ((e && e.message) || '').split(':')[0];
     creadas.push(r.data.codigo);
   });
 
-  console.log('Concurrencia');
+  grupo('Concurrencia');
   await caso('10 clientes intentan el MISMO asiento a la vez: solo 1 lo consigue', async () => {
     const clientes = [A, B];
     for (let i = 0; i < 8; i++) clientes.push(await usuarioPrueba(`bd-c${i}-${s}@cinepass.test`));
@@ -150,7 +152,7 @@ const codigoError = e => ((e && e.message) || '').split(':')[0];
     afirmar(res.every(r => !r.error), res.filter(r => r.error).map(r => r.error.message).join(' | '));
   });
 
-  console.log('Dulcería');
+  grupo('Dulcería');
   let ped;
   await caso('Un pedido calcula su total en el servidor con los precios de la tabla productos', async () => {
     const r = await A.c.rpc('guardar_pedido', { p_items: { c1: 2, b1: 1 }, p_reserva_codigo: null, p_codigo: null });
@@ -168,7 +170,7 @@ const codigoError = e => ((e && e.message) || '').split(':')[0];
   });
 
   if (ADM) {
-    console.log('Administrador');
+    grupo('Administrador');
     await caso('El administrador ve las reservas y pedidos de todos los clientes', async () => {
       const r = await ADM.c.from('reservas').select('codigo').in('codigo', creadas);
       afirmar(!r.error && r.data.length === creadas.length, `ve ${r.data && r.data.length} de ${creadas.length}`);
@@ -192,5 +194,15 @@ const codigoError = e => ((e && e.message) || '').split(':')[0];
 
   const fallos = resultados.filter(r => !r.ok).length;
   console.log(`\n${resultados.length - fallos} de ${resultados.length} verificaciones correctas.`);
+
+  // Resultado en JSON para el informe Word (pruebas/generar-informe.js).
+  const fs = require('fs');
+  const path = require('path');
+  const fecha = new Date().toISOString();
+  const dir = path.join(__dirname, 'resultados');
+  fs.mkdirSync(dir, { recursive: true });
+  const nombre = 'verificar-' + fecha.replace(/[:.]/g, '-') + '.json';
+  fs.writeFileSync(path.join(dir, nombre), JSON.stringify({ fecha, supabase: process.env.SUPABASE_URL, con_admin: !!ADM, resultados }, null, 2));
+  console.log(`Informe: pruebas/bd/resultados/${nombre}`);
   process.exit(fallos ? 1 : 0);
 })().catch(e => { console.error('Error inesperado:', e); process.exit(1); });

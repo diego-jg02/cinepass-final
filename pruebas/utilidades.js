@@ -17,13 +17,24 @@ const TARJETA = { nombre: 'Maria Gonzalez', numero: '4111111111111111', venc: '1
 /**
  * Captura de evidencia de un paso clave: la guarda como pruebas/evidencias/CP-01_1_cartelera.png
  * y la adjunta al reporte con testInfo.attach(). La descripción es el pie de foto del informe Word.
+ * opciones.enfoque: selector que se coloca arriba, bajo el menú fijo, para que salga en la captura.
+ * opciones.alto: alto de la ventana (px) solo para esta captura, cuando lo que se muestra no cabe en 820 px.
  */
-async function captura(page, testInfo, nombre, descripcion = nombre) {
+async function captura(page, testInfo, nombre, descripcion = nombre, opciones = {}) {
   const id = (testInfo.title.match(/^CP-\d+/) || ['CP'])[0];
   const n = (testInfo._capturas = (testInfo._capturas || 0) + 1);
   const archivo = path.join(CARPETA_EVIDENCIAS, `${id}_${n}_${nombre}.png`);
+  const ventana = page.viewportSize();
+  if (opciones.alto) await page.setViewportSize({ width: ventana.width, height: opciones.alto });
+  if (opciones.enfoque) {
+    await page.locator(opciones.enfoque).first().evaluate(el => {
+      const y = el.getBoundingClientRect().top + window.scrollY - 96; // 96 px: alto del menú fijo
+      window.scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+    });
+  }
   await page.waitForTimeout(250); // deja terminar transiciones CSS
   await page.screenshot({ path: archivo, fullPage: false });
+  if (opciones.alto) await page.setViewportSize(ventana);
   await testInfo.attach(descripcion, { path: archivo, contentType: 'image/png' });
   // Playwright guarda el adjunto con otro nombre; la anotación conserva el archivo de evidencias/ para el informe Word
   testInfo.annotations.push({ type: 'evidencia', description: `${path.basename(archivo)} | ${descripcion}` });

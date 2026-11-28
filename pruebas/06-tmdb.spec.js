@@ -56,6 +56,6 @@ test.describe('Películas desde TMDB (simulado)', () => {
     await expect(page.locator('#res .film h3', { hasText: 'Nocturno en Colón' })).toBeVisible();
     await expect(page.getByText('El faro del Pacífico')).toHaveCount(0);
     expect(llamadas.length).toBeGreaterThan(0); // sí intentó conectarse con TMDB
-    await captura(page, info, 'respaldo-local', 'TMDB responde con error y la cartelera muestra las 8 películas locales');
+    await captura(page, info, 'respaldo-local', 'TMDB responde con error y la cartelera muestra las 8 películas locales', { enfoque: '#cartelera' });
   });
 });
